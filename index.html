@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>着物サクッと査定 & 柄判別（画面モック）</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --text: #222222;
+      --sub: #666666;
+      --accent: #2c4a52;
+      --accent-light: #e8eff0;
+      --border: #e0dcd3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.2rem;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lead {
+      font-size: 0.85rem;
+      color: var(--sub);
+      margin: 0 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      color: var(--accent);
+    }
+    .label:first-child { margin-top: 0; }
+    .upload-box {
+      border: 2px dashed #c8c2b6;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      background: #faf9f6;
+      cursor: pointer;
+      display: block;
+    }
+    .upload-box input { display: none; }
+    #preview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: none;
+      object-fit: cover;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      flex: 1;
+      min-width: 72px;
+      text-align: center;
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      background: #fff;
+      user-select: none;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .primary-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:active { opacity: 0.9; }
+    .result-card { display: none; }
+    .price-box {
+      background: var(--accent-light);
+      padding: 12px;
+      border-radius: 10px;
+      margin: 8px 0 12px;
+    }
+    .price {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .note {
+      font-size: 0.78rem;
+      color: var(--sub);
+      margin-top: 4px;
+    }
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    .tag {
+      font-size: 0.78rem;
+      background: #f0eee9;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .link-btn {
+      display: block;
+      text-align: center;
+      padding: 10px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .copy-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #f8f7f4;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .copy-btn {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>👘 着物サクッと査定 &amp; 柄判別</h1>
+    <p class="lead">※画面モック（判定結果は仮データで表示されます）</p>
+
+    <div class="card">
+      <div class="label">1. 写真（柄のアップ）</div>
+      <label class="upload-box">
+        <span id="upload-text">＋ 写真を撮る / アップロード</span>
+        <input type="file" accept="image/*" id="photoInput" />
+        <img id="preview" alt="プレビュー" />
+      </label>
+
+      <div class="label">2. 着物の種類</div>
+      <select id="kimonoType">
+        <option value="大島紬">大島紬</option>
+        <option value="結城紬">結城紬</option>
+        <option value="訪問着">訪問着</option>
+        <option value="小紋">小紋</option>
+        <option value="色無地">色無地</option>
+        <option value="羽織・道行">羽織・道行</option>
+        <option value="袋帯・名古屋帯">袋帯・名古屋帯</option>
+      </select>
+
+      <div class="label">3. 素材</div>
+      <div class="btn-group" data-group="material">
+        <div class="chip active" data-val="正絹">正絹</div>
+        <div class="chip" data-val="化繊">化繊</div>
+        <div class="chip" data-val="ウール・綿">ウール・綿</div>
+        <div class="chip" data-val="不明">不明</div>
+      </div>
+
+      <div class="label">4. 証紙の有無</div>
+      <div class="btn-group" data-group="shoshi">
+        <div class="chip" data-val="あり">あり</div>
+        <div class="chip active" data-val="なし">なし</div>
+        <div class="chip" data-val="不明">不明</div>
+      </div>
+
+      <div class="label">5. 状態</div>
+      <div class="btn-group" data-group="condition">
+        <div class="chip active" data-val="美品">美品</div>
+        <div class="chip" data-val="普通">普通</div>
+        <div class="chip" data-val="難あり">難あり</div>
+      </div>
+
+      <div class="label">6. メモ（サイズ・気づき等）</div>
+      <input type="text" id="memo" placeholder="例：裄65、しつけ付き、青と赤の差し色" />
+
+      <button class="primary-btn" id="analyzeBtn">🔍 柄を判別して相場を出す</button>
+    </div>
+
+    <div class="card result-card" id="resultCard">
+      <div class="label">■ 柄の判別結果（サンプル）</div>
+      <div id="patternResult" style="font-weight:700; font-size:1rem;"></div>
+      <div class="tags" id="patternTags"></div>
+
+      <div class="label">■ 推定相場レンジ（フリマ基準・仮）</div>
+      <div class="price-box">
+        <div class="price" id="priceRange"></div>
+        <div class="note" id="priceNote"></div>
+      </div>
+
+      <div class="label">■ ワンタップ相場チェック（検索ワード自動入力）</div>
+      <a class="link-btn" id="mercariLink" target="_blank" rel="noopener">メルカリ売切を見る ↗</a>
+      <a class="link-btn" id="yahooLink" target="_blank" rel="noopener">ヤフオク落札相場を見る ↗</a>
+
+      <div class="label">■ 出品用タイトル案</div>
+      <div class="copy-box">
+        <span id="titleDraft" style="flex:1;"></span>
+        <button class="copy-btn" id="copyBtn">コピー</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      material: "正絹",
+      shoshi: "なし",
+      condition: "美品"
+    };
+
+    // 写真プレビュー
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = document.getElementById("preview");
+        img.src = ev.target.result;
+        img.style.display = "inline-block";
+        document.getElementById("upload-text").textContent = "写真を変更する";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 選択チップ切り替え
+    document.querySelectorAll(".btn-group").forEach((group) => {
+      const key = group.dataset.group;
+      group.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          group.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          state[key] = chip.dataset.val;
+        });
+      });
+    });
+
+    // 仮判定・相場表示
+    document.getElementById("analyzeBtn").addEventListener("click", () => {
+      const type = document.getElementById("kimonoType").value;
+      const memo = document.getElementById("memo").value.trim();
+
+      // 仮の柄データ
+      const patternMain = type === "大島紬"
+        ? "更紗調・花菱唐草文様（幾何学華紋）"
+        : `${type}・古典唐草・花紋系（仮表示）`;
+      const tags = type === "大島紬"
+        ? ["花菱", "唐草文様", "更紗調", "幾何学", "青・赤差し色"]
+        : ["古典柄", "華紋", "モダン", "割付文様"];
+
+      // 仮の相場レンジ計算
+      let min = 3000, max = 9000;
+      if (type === "大島紬" || type === "結城紬") { min = 4500; max = 12000; }
+      if (state.shoshi === "あり") { min += 5000; max += 18000; }
+      if (state.material === "化繊" || state.material === "ウール・綿") { min = 1500; max = 4500; }
+      if (state.condition === "難あり") { min = Math.floor(min * 0.5); max = Math.floor(max * 0.6); }
+
+      document.getElementById("patternResult").textContent = patternMain;
+      const tagsEl = document.getElementById("patternTags");
+      tagsEl.innerHTML = tags.map(t => `<span class="tag">#${t}</span>`).join("");
+
+      document.getElementById("priceRange").textContent =
+        `${min.toLocaleString()}円 〜 ${max.toLocaleString()}円`;
+      document.getElementById("priceNote").textContent =
+        `条件：${state.material} / 証紙${state.shoshi} / ${state.condition}`;
+
+      const query = encodeURIComponent(`${type} ${tags[0]} ${tags[1]} ${state.material}`);
+      document.getElementById("mercariLink").href =
+        `https://jp.mercari.com/search?keyword=${query}&status=sold_out`;
+      document.getElementById("yahooLink").href =
+        `https://auctions.yahoo.co.jp/closedsearch/closedsearch?p=${query}`;
+
+      const title = `${state.material} ${type} ${patternMain} ${state.condition} ${memo}`.trim();
+      document.getElementById("titleDraft").textContent = title;
+
+      const resultCard = document.getElementById("resultCard");
+      resultCard.style.display = "block";
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    // コピー
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const text = document.getElementById("titleDraft").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "OK!";
+        setTimeout(() => btn.textContent = "コピー", 1500);
+      });
+    });
+  </script>
+</body>
+</html>
